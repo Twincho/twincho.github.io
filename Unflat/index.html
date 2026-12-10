@@ -1,0 +1,1166 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Unflat</title>
+<meta name="description" content="Unflat aplica looks y LUTs .cube a tus clips de Apple Log en el iPhone.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400..700&display=swap">
+<style>
+/* Layout: an editorial page on a 12-column grid. Each section opens with a rule, its name in the left rail
+   and a large headline. The hero is a full-bleed cinema frame you can split between Log and the grade.
+   The app is shown as phones resting on flat plates, like product photography. Color comes from the image
+   and the app, never from the page itself. */
+:root {
+  color-scheme: dark;
+  --ground: #0c0c0b;
+  --band: #141413;
+  --plate: #1c1c1a;
+  --plate-line: #31312e;
+  --ink: #efeee9;
+  --ink-2: #a9a8a1;
+  --ink-3: #6f6e68;
+  --line: #2b2b28;
+  --phone-shadow: rgba(0, 0, 0, 0.8);
+  /* the app is dark in both themes */
+  --app-bg: #121212;
+  --app-surface: #1f1f1f;
+  --app-raised: #2b2b2b;
+  --app-line: #343434;
+  --app-ink: #f2f2f2;
+  --app-muted: #9e9e9e;
+  --app-accent: #16a6a1;
+  --app-accent-ink: #2ec0b9;
+  --app-on-accent: #ffffff;
+  --bezel: #000000;
+  --bezel-edge: #3a3a3c;
+  /* over the image, same in both themes */
+  --on-image: #ffffff;
+  --image-shadow: rgba(0, 0, 0, 0.6);
+  --scrim: rgba(0, 0, 0, 0.45);
+
+  --font: "Hanken Grotesk", -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --font-app: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Hanken Grotesk", "Helvetica Neue", sans-serif;
+  --font-code: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --gutter: clamp(16px, 4vw, 56px);
+  --gap: clamp(16px, 2vw, 32px);
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    color-scheme: light;
+    --ground: #f3f2ee; --band: #eae8e2; --plate: #e1dfd8; --plate-line: #cbc8bf;
+    --ink: #131312; --ink-2: #56554f; --ink-3: #8f8e86; --line: #d5d3cb;
+    --phone-shadow: rgba(40, 32, 20, 0.32);
+  }
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --ground: #f3f2ee; --band: #eae8e2; --plate: #e1dfd8; --plate-line: #cbc8bf;
+  --ink: #131312; --ink-2: #56554f; --ink-3: #8f8e86; --line: #d5d3cb;
+  --phone-shadow: rgba(40, 32, 20, 0.32);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 1.0625rem;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+::selection { background: var(--ink); color: var(--ground); }
+p, h1, h2, h3, dl, dd, figure { margin: 0; }
+a { color: inherit; }
+code { font-family: var(--font-code); font-size: 0.86em; letter-spacing: 0; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 2px; }
+
+.wrap {
+  width: 100%;
+  max-width: 1480px;
+  margin-inline: auto;
+  padding-left: max(var(--gutter), env(safe-area-inset-left, 0px));
+  padding-right: max(var(--gutter), env(safe-area-inset-right, 0px));
+}
+.grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); }
+.grid > * { grid-column: 1 / -1; min-width: 0; }
+
+/* ---------- top bar ---------- */
+.bar {
+  display: flex; align-items: center; gap: 36px;
+  padding-top: max(22px, env(safe-area-inset-top, 0px)); padding-bottom: 22px;
+}
+.brand {
+  display: inline-flex; align-items: center; gap: 9px; text-decoration: none;
+  font-weight: 650; font-size: 1.25rem; letter-spacing: -0.035em;
+}
+.brand svg { width: 24px; height: 24px; flex: none; }
+.links { display: flex; gap: 28px; margin-left: auto; font-size: 0.9375rem; }
+.links a { color: var(--ink-2); text-decoration: none; transition: color 0.15s ease; }
+.links a:hover { color: var(--ink); }
+.lang { display: inline-flex; gap: 2px; }
+.lang button {
+  appearance: none; border: 0; background: transparent; cursor: pointer; padding: 4px 6px;
+  font: 500 0.875rem/1 var(--font); letter-spacing: 0.02em; color: var(--ink-3);
+  text-underline-offset: 5px;
+}
+.lang button:hover { color: var(--ink-2); }
+.lang button[aria-pressed="true"] { color: var(--ink); text-decoration: underline; text-decoration-thickness: 1px; }
+@media (max-width: 760px) { .links { display: none; } .lang { margin-left: auto; } }
+
+/* ---------- hero ---------- */
+.hero { padding-top: clamp(40px, 6vw, 96px); }
+h1 {
+  font-size: clamp(2.25rem, 7.6vw, 7.75rem); font-weight: 500; line-height: 0.93; letter-spacing: -0.052em;
+}
+.dim { color: var(--ink-3); }
+.hero-meta { margin-top: clamp(32px, 4.5vw, 72px); row-gap: 22px; align-items: start; }
+.eyebrow { font-size: 0.9375rem; font-weight: 500; padding-top: 3px; }
+.lede { font-size: clamp(1.125rem, 1.4vw, 1.3125rem); line-height: 1.5; color: var(--ink-2); max-width: 38ch; }
+.lede code { color: var(--ink); }
+.avail { display: grid; gap: 2px; padding-top: 3px; }
+.soon { font-weight: 600; }
+.price-note { font-size: 0.9375rem; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+@media (min-width: 900px) {
+  .eyebrow { grid-column: 1 / span 3; }
+  .lede { grid-column: 4 / span 5; }
+  .avail { grid-column: 10 / span 3; }
+}
+
+/* ---------- the frame ---------- */
+.monitor { margin-top: clamp(40px, 5.5vw, 88px); }
+.screen {
+  --split: 50%;
+  position: relative; width: 100%; aspect-ratio: 2.39 / 1; max-height: 86svh; background: #000;
+  overflow: hidden; touch-action: pan-y; cursor: ew-resize; user-select: none; -webkit-user-select: none;
+}
+@media (max-width: 1000px) { .screen { aspect-ratio: 16 / 9; } }
+@media (max-width: 600px) { .screen { aspect-ratio: 4 / 5; } }
+.screen canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+#before { clip-path: inset(0 calc(100% - var(--split)) 0 0); }
+.tag {
+  position: absolute; top: 18px; pointer-events: none;
+  font-size: 0.8125rem; font-weight: 500; color: var(--on-image);
+  text-shadow: 0 1px 10px var(--image-shadow), 0 0 2px var(--scrim);
+}
+.tag-before { left: max(var(--gutter), env(safe-area-inset-left, 0px)); }
+.tag-after { right: max(var(--gutter), env(safe-area-inset-right, 0px)); }
+@media (max-width: 600px) { .tag-after { top: auto; bottom: 18px; } }
+.handle {
+  position: absolute; top: 0; bottom: 0; left: var(--split); width: 48px; margin-left: -24px;
+  display: grid; place-items: center; cursor: ew-resize; outline: none;
+}
+.handle::before {
+  content: ""; position: absolute; top: 0; bottom: 0; left: 50%; width: 1px; margin-left: -0.5px;
+  background: var(--on-image);
+}
+.knob {
+  position: relative; width: 8px; height: 44px; border-radius: 4px;
+  background: var(--on-image); box-shadow: 0 2px 12px var(--scrim);
+}
+.handle:focus-visible .knob { outline: 2px solid var(--on-image); outline-offset: 4px; }
+.monitor figcaption {
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 32px;
+  padding-top: 14px; font-size: 0.8125rem; line-height: 1.5; color: var(--ink-2);
+}
+.scenes { display: flex; flex-wrap: wrap; gap: 6px; flex-basis: 100%; margin-bottom: 8px; }
+.scenes button {
+  appearance: none; cursor: pointer; border-radius: 999px; border: 1px solid var(--line); background: transparent;
+  font: 500 0.8125rem/1 var(--font); color: var(--ink-2); padding: 9px 16px;
+}
+.scenes button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--ground); }
+.scenes button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+/* ---------- sections ---------- */
+.section { padding-top: clamp(96px, 13vw, 200px); }
+.head {
+  border-top: 1px solid var(--ink); padding-top: 14px; row-gap: 18px;
+  margin-bottom: clamp(56px, 8vw, 128px);
+}
+.rail { font-size: 0.9375rem; font-weight: 500; }
+h2 {
+  font-size: clamp(2.25rem, 4.8vw, 4.5rem); font-weight: 500; line-height: 1; letter-spacing: -0.045em;
+  max-width: 15ch; text-wrap: balance;
+}
+#plans h2 { max-width: 20ch; }
+h3 { font-size: clamp(2rem, 3.4vw, 3.125rem); font-weight: 500; line-height: 1; letter-spacing: -0.042em; }
+@media (min-width: 900px) {
+  .rail { grid-column: 1 / span 3; }
+  .main { grid-column: 4 / -1; }
+}
+
+/* steps */
+.step { row-gap: 36px; }
+.step + .step { margin-top: clamp(88px, 12vw, 176px); }
+.step-text { display: grid; gap: 16px; align-content: start; }
+.step-num { font-size: 0.9375rem; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.step-text h3 { margin-bottom: 8px; }
+.step-text p { color: var(--ink-2); max-width: 36ch; }
+.step-text p.strong { color: var(--ink); font-size: 1.1875rem; line-height: 1.45; max-width: 30ch; }
+@media (min-width: 900px) {
+  .step-text { grid-column: 1 / span 4; position: sticky; top: 48px; align-self: start; }
+  .step-fig { grid-column: 6 / -1; }
+}
+.step-fig figcaption { margin-top: 12px; font-size: 0.8125rem; color: var(--ink-2); max-width: 64ch; }
+
+/* plates and phones */
+.plate {
+  container-type: inline-size; position: relative; overflow: hidden; background: var(--plate);
+  display: flex; justify-content: center; align-items: flex-start; padding-top: max(32px, 9%);
+}
+.phone {
+  --pw: min(300px, 80cqi);
+  width: var(--pw); flex: none; font-size: calc(var(--pw) * 0.0425); line-height: 1.3;
+  padding: calc(var(--pw) * 0.03) calc(var(--pw) * 0.03) 0;
+  background: var(--bezel);
+  border-radius: calc(var(--pw) * 0.165) calc(var(--pw) * 0.165) 0 0;
+  box-shadow: 0 0 0 1px var(--bezel-edge), 0 50px 90px -40px var(--phone-shadow);
+}
+.ui {
+  position: relative; overflow: hidden; min-height: calc(var(--pw) * 1.5);
+  background: var(--app-bg); color: var(--app-ink); font-family: var(--font-app); letter-spacing: -0.01em;
+  border-radius: calc(var(--pw) * 0.135) calc(var(--pw) * 0.135) 0 0; padding-bottom: 2.4em;
+}
+.ui.sheet-bg { background: #000; padding-bottom: 0; }
+.status {
+  display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; height: 3.4em; padding: 0 1.9em;
+  font-weight: 600;
+}
+.island { width: 7.4em; height: 2.15em; border-radius: 999px; background: #000; }
+.sicons { justify-self: end; display: inline-flex; }
+.sicons svg { height: 0.8em; width: 4.6em; fill: currentColor; display: block; }
+.navbar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; height: 2.9em; padding: 0 1.1em; }
+.navbar strong { font-weight: 600; }
+.nav-l { display: inline-flex; align-items: center; gap: 0.3em; color: var(--app-accent-ink); }
+.nav-l svg { height: 1.05em; width: 0.62em; }
+.group { margin: 0 1.1em; background: var(--app-surface); border-radius: 1.15em; overflow: hidden; }
+.row {
+  position: relative; display: flex; align-items: center; justify-content: space-between; gap: 1em;
+  min-height: 2.9em; padding: 0.55em 1.05em;
+}
+.row + .row::before { content: ""; position: absolute; top: 0; left: 1.05em; right: 0; height: 1px; background: var(--app-line); }
+.row .k { flex: none; }
+.row .v { color: var(--app-muted); text-align: right; min-width: 0; font-variant-numeric: tabular-nums; }
+.row .v .sub { display: block; font-size: 0.85em; color: var(--app-accent-ink); }
+.badge {
+  display: inline-block; padding: 0.15em 0.55em; border-radius: 0.45em; font-size: 0.82em; font-weight: 600;
+  background: color-mix(in srgb, var(--app-accent) 22%, transparent); color: var(--app-accent-ink);
+}
+.file { display: flex; align-items: center; gap: 0.85em; padding: 0.4em 1.1em 1.05em; }
+.file canvas { width: 4.6em; aspect-ratio: 16 / 9; border-radius: 0.35em; display: block; flex: none; background: var(--app-raised); }
+.file .name { font-weight: 600; }
+.file .meta { font-size: 0.85em; color: var(--app-muted); }
+
+/* the export sheet */
+.sheet-card { margin: 0.5em 0.5em 0; padding-bottom: 1.4em; background: var(--app-bg); border-radius: 2.2em 2.2em 0 0; }
+.grabber { width: 2.7em; height: 0.3em; border-radius: 999px; background: var(--app-raised); margin: 0.55em auto 0.1em; }
+.sheet-card .navbar { padding: 0 1.2em; }
+.thumb { position: relative; margin: 0.2em 1.1em 1em; aspect-ratio: 16 / 9; border-radius: 0.8em; overflow: hidden; background: var(--app-raised); }
+.thumb canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.wm {
+  position: absolute; right: 4%; bottom: 6%; display: flex; align-items: center; gap: 0.3em;
+  color: var(--on-image); font-family: var(--font); font-weight: 650; font-size: 0.85em; letter-spacing: -0.02em;
+  filter: drop-shadow(0 1px 3px var(--scrim));
+}
+.wm svg { width: 1.2em; height: 1.2em; }
+.res-badge {
+  position: absolute; left: 0.6em; top: 0.6em; padding: 0.15em 0.5em; border-radius: 0.4em;
+  font-size: 0.75em; font-weight: 600; color: var(--on-image); background: var(--scrim);
+}
+.mini-seg { display: inline-flex; gap: 0.15em; padding: 0.15em; border-radius: 0.65em; background: var(--app-raised); }
+.mini-seg span {
+  display: inline-flex; align-items: center; gap: 0.2em; padding: 0.25em 0.55em; border-radius: 0.5em;
+  font-size: 0.88em; color: var(--app-muted); white-space: nowrap;
+}
+.mini-seg span.on { background: var(--app-line); color: var(--app-ink); font-weight: 600; }
+.lock { width: 0.75em; height: 0.75em; flex: none; }
+.switch { width: 3.1em; height: 1.85em; border-radius: 999px; background: var(--app-accent); position: relative; flex: none; }
+.switch::after {
+  content: ""; position: absolute; top: 0.17em; right: 0.17em; width: 1.5em; height: 1.5em; border-radius: 50%;
+  background: var(--on-image);
+}
+.app-foot { font-size: 0.8em; line-height: 1.4; color: var(--app-muted); padding: 0.75em 1.9em 1em; }
+.app-btn {
+  display: block; margin: 0 1.1em; text-align: center; padding: 0.85em; border-radius: 999px;
+  background: var(--app-accent); color: var(--app-on-accent); font-weight: 600; font-size: 1.05em;
+}
+.sheet[data-plan="free"] .pro-only, .sheet[data-plan="pro"] .free-only { display: none; }
+
+.switcher { margin-top: 18px; display: grid; gap: 10px; justify-items: start; }
+.seg { display: inline-flex; padding: 3px; border-radius: 999px; border: 1px solid var(--line); }
+.seg button {
+  appearance: none; border: 0; background: transparent; cursor: pointer; border-radius: 999px;
+  font: 500 0.9375rem/1 var(--font); color: var(--ink-2); padding: 10px 20px; min-width: 84px;
+}
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--ground); }
+.switcher p { font-size: 0.875rem; color: var(--ink-2); }
+
+/* pipeline */
+.plate-pipe { display: block; padding: clamp(24px, 7%, 64px); }
+.pipe-title { font-size: 0.9375rem; font-weight: 500; margin-bottom: 20px; }
+.pipe { list-style: none; margin: 0; padding: 0; counter-reset: stage; }
+.pipe li {
+  counter-increment: stage;
+  display: grid; grid-template-columns: 1.4rem clamp(76px, 22cqi, 140px) minmax(0, 1fr); align-items: center;
+  column-gap: clamp(12px, 3cqi, 24px); padding-block: 12px; border-top: 1px solid var(--plate-line);
+}
+.pipe li:last-child { border-bottom: 1px solid var(--plate-line); }
+.pipe li::before { content: counter(stage); font-size: 0.8125rem; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.pipe canvas { width: 100%; aspect-ratio: 16 / 9; display: block; background: #000; }
+.pipe strong { display: block; font-weight: 600; font-size: 1rem; line-height: 1.35; }
+.pipe span { display: block; font-size: 0.8125rem; line-height: 1.4; color: var(--ink-2); margin-top: 2px; text-wrap: pretty; }
+
+/* ---------- plans ---------- */
+.plans { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 64px var(--gap); }
+.plan { border-top: 1px solid var(--ink); padding-top: 16px; display: grid; gap: 32px; align-content: start; }
+.plan-name { display: flex; align-items: center; gap: 8px; font-size: 0.9375rem; font-weight: 600; }
+.plan-name svg { width: 18px; height: 18px; flex: none; }
+.price { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 14px; margin-top: 20px; }
+.amt { font-size: clamp(3rem, 5.4vw, 5rem); font-weight: 400; line-height: 0.95; letter-spacing: -0.055em; font-variant-numeric: tabular-nums; }
+.once { font-size: 0.9375rem; color: var(--ink-2); }
+.plan-sub { margin-top: 12px; color: var(--ink-2); }
+.items { list-style: none; margin: 0; padding: 0; }
+.items li { padding-block: 12px; border-top: 1px solid var(--line); line-height: 1.45; }
+.items li:last-child { border-bottom: 1px solid var(--line); }
+.items li.all { font-weight: 600; }
+.items li.limit { color: var(--ink-2); }
+.fine { margin-top: 40px; font-size: 0.875rem; color: var(--ink-2); max-width: 70ch; }
+@media (min-width: 900px) { .plans, .fine { grid-column: 4 / -1; } }
+
+/* ---------- privacy + requirements ---------- */
+.band { background: var(--band); margin-top: clamp(96px, 13vw, 200px); padding-block: clamp(80px, 11vw, 168px); }
+.band .head { margin-bottom: 0; }
+.band .head + .head { margin-top: clamp(72px, 9vw, 136px); }
+.priv { display: grid; gap: 24px; }
+.priv h2 { font-size: clamp(2.5rem, 6vw, 5.75rem); max-width: 13ch; }
+.priv p { color: var(--ink-2); max-width: 44ch; font-size: 1.125rem; }
+.priv .priv-link a { color: var(--ink); text-underline-offset: 4px; text-decoration-thickness: 1px; }
+.cam { display: grid; gap: clamp(40px, 5vw, 64px); }
+.cam > p { font-size: 1.1875rem; line-height: 1.45; max-width: 44ch; }
+.reqs div {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 4px var(--gap);
+  padding-block: 14px; border-bottom: 1px solid var(--line);
+}
+.reqs div:first-child { padding-top: 0; }
+.reqs dt { color: var(--ink-2); }
+@media (max-width: 520px) { .reqs div { grid-template-columns: 1fr; } }
+
+/* ---------- FAQ ---------- */
+.qa {
+  display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 5fr); gap: 10px var(--gap);
+  padding-block: 26px; border-top: 1px solid var(--line);
+}
+.qa:first-child { border-top: 0; padding-top: 0; }
+.qa:last-child { border-bottom: 1px solid var(--line); }
+.qa h3 { font-size: clamp(1.25rem, 1.8vw, 1.5rem); line-height: 1.25; letter-spacing: -0.022em; text-wrap: balance; }
+.qa p { color: var(--ink-2); max-width: 56ch; padding-top: 2px; }
+@media (max-width: 760px) { .qa { grid-template-columns: 1fr; } }
+
+/* ---------- footer ---------- */
+footer { padding-top: clamp(96px, 13vw, 200px); padding-bottom: max(48px, env(safe-area-inset-bottom, 0px)); }
+footer .grid { border-top: 1px solid var(--ink); padding-top: 18px; row-gap: 16px; align-items: start; }
+footer p { font-size: 0.875rem; color: var(--ink-2); max-width: 60ch; }
+.foot-tm { display: grid; gap: 10px; }
+.foot-links { display: flex; flex-wrap: wrap; gap: 6px 24px; }
+.foot-links a { text-decoration: none; }
+.foot-links a:hover { color: var(--ink); }
+@media (min-width: 900px) {
+  .foot-brand { grid-column: 1 / span 3; }
+  .foot-tm { grid-column: 4 / -1; }
+}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="curve-g" gradientUnits="userSpaceOnUse" x1="232" y1="792" x2="792" y2="232">
+      <stop offset="0" stop-color="#BDBDBD"/><stop offset="0.16" stop-color="#B2B6B6"/><stop offset="0.5" stop-color="#16A6A1"/>
+      <stop offset="0.86" stop-color="#F2963C"/><stop offset="1" stop-color="#F59C42"/>
+    </linearGradient>
+    <symbol id="curve" viewBox="0 0 1024 1024">
+      <path d="M232 792 C366.4 780.8 456.0 629.6 512.0 512.0 S657.6 243.2 792 232" fill="none" stroke="url(#curve-g)" stroke-width="76" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="curve-bold" viewBox="0 0 1024 1024">
+      <path d="M232 792 C366.4 780.8 456.0 629.6 512.0 512.0 S657.6 243.2 792 232" fill="none" stroke="url(#curve-g)" stroke-width="96" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="lock" viewBox="0 0 12 12">
+      <rect x="2" y="5.2" width="8" height="5.8" rx="1.4" fill="currentColor"/>
+      <path d="M3.9 5.4V3.9a2.1 2.1 0 0 1 4.2 0v1.5" fill="none" stroke="currentColor" stroke-width="1.3"/>
+    </symbol>
+    <symbol id="status-icons" viewBox="0 0 70 12">
+      <rect x="0" y="8" width="3" height="4" rx=".8"/><rect x="5" y="5.5" width="3" height="6.5" rx=".8"/>
+      <rect x="10" y="3" width="3" height="9" rx=".8"/><rect x="15" y="0" width="3" height="12" rx=".8"/>
+      <path d="M31 11.6l2.3-2.7a3.3 3.3 0 0 0-4.6 0zM31 2.1c2.7 0 5.2 1 7.1 2.8l-1.6 1.8A7.8 7.8 0 0 0 31 4.4a7.8 7.8 0 0 0-5.5 2.3l-1.6-1.8A10 10 0 0 1 31 2.1zM31 5.9c1.7 0 3.2.6 4.4 1.7l-1.6 1.8a4.1 4.1 0 0 0-5.6 0l-1.6-1.8A6.5 6.5 0 0 1 31 5.9z"/>
+      <rect x="43.5" y=".5" width="23" height="11" rx="3.4" fill="none" stroke="currentColor" stroke-opacity=".45"/>
+      <rect x="45" y="2" width="20" height="8" rx="2.2"/><path d="M68 4.2v3.6a1.9 1.9 0 0 0 0-3.6z" fill-opacity=".45"/>
+    </symbol>
+    <symbol id="chev" viewBox="0 0 10 17">
+      <path d="M8.5 1.5L2 8.5l6.5 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+  </defs>
+</svg>
+
+<header>
+  <div class="wrap bar">
+    <a class="brand" href="#top" aria-label="Unflat">
+      <svg aria-hidden="true"><use href="#curve"/></svg>
+      <span>Unflat</span>
+    </a>
+    <nav class="links" aria-label="Secciones" data-i18n-aria="nav.aria">
+      <a href="#how" data-i18n="nav.how">Cómo funciona</a>
+      <a href="#camera" data-i18n="nav.cam">Cámara</a>
+      <a href="#plans" data-i18n="nav.plans">Gratis y Pro</a>
+      <a href="#faq" data-i18n="nav.faq">Preguntas</a>
+    </nav>
+    <div class="lang" role="group" aria-label="Idioma" data-i18n-aria="lang.aria">
+      <button type="button" id="lang-es" data-lang="es" aria-pressed="true">ES</button>
+      <button type="button" id="lang-en" data-lang="en" aria-pressed="false">EN</button>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="wrap">
+      <h1 data-i18n="hero.title"><span class="dim">Del Log plano</span><br>al color final,<br>en tu iPhone.</h1>
+      <div class="grid hero-meta">
+        <p class="eyebrow" data-i18n="hero.eyebrow">Para iPhone · Apple Log</p>
+        <p class="lede" data-i18n="hero.lede">Unflat aplica sus looks y tus LUTs <code>.cube</code> a tus clips de Apple Log, con la conversión oficial de Apple, ajustes finos y un comparador antes y después. Exportás en HEVC, H.264 o ProRes sin pasar por la compu. Y con su cámara filmás en Log.</p>
+        <div class="avail">
+          <p class="soon" data-i18n="hero.soon">Próximamente en el App Store</p>
+          <p class="price-note" data-i18n="hero.price">Gratis · Pro US$19.99 al año, con 7 días gratis</p>
+        </div>
+      </div>
+    </div>
+
+    <figure class="monitor">
+      <div class="screen" id="screen">
+        <canvas id="after" aria-hidden="true"></canvas>
+        <canvas id="before" aria-hidden="true"></canvas>
+        <span class="tag tag-before" data-i18n="cmp.before">Antes · Apple Log</span>
+        <span class="tag tag-after" data-i18n="cmp.after">Después · LUT + Rec.709</span>
+        <div class="handle" id="handle" role="slider" tabindex="0" aria-label="Comparar antes y después" data-i18n-aria="cmp.aria"
+             aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" aria-valuetext="50 %">
+          <span class="knob" aria-hidden="true"></span>
+        </div>
+      </div>
+      <figcaption class="wrap">
+        <div class="scenes" role="group" aria-label="Escenas" data-i18n-aria="sc.aria">
+          <button type="button" data-scene="0" aria-pressed="true" data-i18n="sc.portrait">Retrato</button>
+          <button type="button" data-scene="1" aria-pressed="false" data-i18n="sc.night">Noche</button>
+          <button type="button" data-scene="2" aria-pressed="false" data-i18n="sc.coast">Costa</button>
+          <button type="button" data-scene="3" aria-pressed="false" data-i18n="sc.lake">Lago</button>
+        </div>
+        <span data-i18n="cmp.hint">Arrastrá la línea para comparar.</span>
+        <span data-i18n="cmp.caption">Cuadros planos en Log. El después se calcula en esta página: conversión a Rec.709 y un look.</span>
+      </figcaption>
+    </figure>
+  </section>
+
+  <section class="section" id="how">
+    <div class="wrap">
+      <div class="grid head">
+        <p class="rail" data-i18n="how.kicker">Cómo funciona</p>
+        <h2 class="main" data-i18n="how.title">Tres pasos, todo en el teléfono.</h2>
+      </div>
+
+      <article class="grid step">
+        <div class="step-text">
+          <p class="step-num" data-i18n="s1.num">Paso 1</p>
+          <h3 data-i18n="s1.title">Importá</h3>
+          <p class="strong" data-i18n="s1.body">Traé clips desde Fotos o desde Archivos, incluso desde un SSD externo, sin copiarlos.</p>
+          <p data-i18n="s1.more">Unflat lee la información técnica del clip y detecta si está grabado en Apple Log. Lo reproducís con scrub y avance de a un cuadro. También podés mandarlos desde el menú Compartir de Fotos, con Agregar a Unflat, o filmarlos con la cámara de Unflat.</p>
+        </div>
+        <figure class="step-fig">
+          <div class="plate">
+            <div class="phone" role="img" aria-label="Ejemplo de la información de un clip" data-i18n-aria="mock1.aria">
+              <div class="ui">
+                <div class="status"><span>9:41</span><span class="island"></span><span class="sicons"><svg viewBox="0 0 70 12"><use href="#status-icons"/></svg></span></div>
+                <div class="navbar">
+                  <span class="nav-l"><svg viewBox="0 0 10 17"><use href="#chev"/></svg><span data-i18n="mock1.back">Clips</span></span>
+                  <strong data-i18n="mock1.title">Información</strong><span></span>
+                </div>
+                <div class="file">
+                  <canvas id="chip" aria-hidden="true"></canvas>
+                  <span><span class="name">IMG_4127.MOV</span><br><span class="meta" data-i18n="mock1.where">SSD externo · sin copiar</span></span>
+                </div>
+                <div class="group">
+                  <div class="row"><span class="k" data-i18n="mock1.codec">Códec</span><span class="v">Apple ProRes 422 HQ</span></div>
+                  <div class="row"><span class="k">Color</span><span class="v"><span class="badge">Apple Log</span></span></div>
+                  <div class="row"><span class="k" data-i18n="mock1.size">Tamaño</span><span class="v">3840 × 2160</span></div>
+                  <div class="row"><span class="k" data-i18n="mock1.fps">Cuadros</span><span class="v" data-i18n="mock1.fpsv">29,97 fps</span></div>
+                  <div class="row"><span class="k" data-i18n="mock1.dur">Duración</span><span class="v">0:42</span></div>
+                  <div class="row"><span class="k" data-i18n="mock1.tc">Timecode inicial</span><span class="v">14:22:07:12</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <figcaption data-i18n="mock.example">Ejemplo</figcaption>
+        </figure>
+      </article>
+
+      <article class="grid step">
+        <div class="step-text">
+          <p class="step-num" data-i18n="s2.num">Paso 2</p>
+          <h3 data-i18n="s2.title">Corregí</h3>
+          <p class="strong" data-i18n="s2.body">Elegí uno de los looks de Unflat o un LUT de tu biblioteca, y cuánto aplicarlo. La conversión oficial de Apple pasa el Log a Rec.709 antes de tu LUT.</p>
+          <p data-i18n="s2.more">Si un LUT no coincide con el clip, Unflat te avisa. Compará manteniendo apretado o con la vista dividida, y girá el iPhone para verlo en pantalla completa. Medí la exposición en vivo con el histograma, la forma de onda, el desfile RGB y los falsos colores.</p>
+        </div>
+        <figure class="step-fig">
+          <div class="plate plate-pipe">
+            <p class="pipe-title" data-i18n="pipe.title">Lo que pasa con cada cuadro</p>
+            <ol class="pipe">
+              <li><canvas class="stage" aria-hidden="true"></canvas><div><strong data-i18n="p1.t">Origen</strong><span>Apple Log · Rec.2020</span></div></li>
+              <li><canvas class="stage" aria-hidden="true"></canvas><div><strong data-i18n="p2.t">Exposición y balance de blancos</strong><span data-i18n="p2.d">Temperatura y tinte, en luz lineal</span></div></li>
+              <li><canvas class="stage" aria-hidden="true"></canvas><div><strong data-i18n="p3.t">Conversión técnica</strong><span data-i18n="p3.d">LUT oficial de Apple · Apple Log → Rec.709</span></div></li>
+              <li><canvas class="stage" aria-hidden="true"></canvas><div><strong data-i18n="p4.t">Tu LUT</strong><span data-i18n="p4.d">.cube · intensidad de 0 a 100&nbsp;%</span></div></li>
+              <li><canvas class="stage" aria-hidden="true"></canvas><div><strong data-i18n="p5.t">Salida</strong><span data-i18n="p5.d">Rec.709 SDR, o HDR HLG con Pro</span></div></li>
+              <li><canvas class="stage" aria-hidden="true"></canvas><div><strong data-i18n="p6.t">Contraste y tonos</strong><span data-i18n="p6.d">Negros · sombras · altas luces · blancos · saturación</span></div></li>
+            </ol>
+          </div>
+          <figcaption data-i18n="pipe.note">La vista previa y el archivo exportado salen del mismo proceso, en la GPU: lo que ves es lo que exportás.</figcaption>
+        </figure>
+      </article>
+
+      <article class="grid step">
+        <div class="step-text">
+          <p class="step-num" data-i18n="s3.num">Paso 3</p>
+          <h3 data-i18n="s3.title">Exportá</h3>
+          <p class="strong" data-i18n="s3.body">HEVC 10-bit o H.264, a Fotos o a una carpeta de Archivos. Antes de empezar ves cuánto va a pesar, contra el espacio libre.</p>
+          <p data-i18n="s3.more">Si salís de la app, la exportación sigue en segundo plano, con el progreso y un botón para cancelar. El audio, el timecode y los metadatos se copian tal cual.</p>
+          <div class="switcher">
+            <div class="seg" role="group" aria-label="Plan">
+              <button type="button" id="plan-free" data-plan="free" aria-pressed="true" data-i18n="demo.free">Gratis</button>
+              <button type="button" id="plan-pro" data-plan="pro" aria-pressed="false">Pro</button>
+            </div>
+            <p data-i18n="demo.hint">Tocá Gratis o Pro para ver qué cambia.</p>
+          </div>
+        </div>
+        <figure class="step-fig">
+          <div class="plate">
+            <div class="phone" role="img" aria-label="Ejemplo de la hoja de exportación" data-i18n-aria="sheet.aria">
+              <div class="ui sheet-bg sheet" id="sheet" data-plan="free">
+                <div class="status"><span>9:41</span><span class="island"></span><span class="sicons"><svg viewBox="0 0 70 12"><use href="#status-icons"/></svg></span></div>
+                <div class="sheet-card">
+                  <div class="grabber"></div>
+                  <div class="navbar"><span class="nav-l" data-i18n="sheet.cancel">Cancelar</span><strong data-i18n="sheet.title">Exportar</strong><span></span></div>
+                  <div class="thumb">
+                    <canvas id="thumb" aria-hidden="true"></canvas>
+                    <span class="res-badge free-only">720p</span>
+                    <span class="res-badge pro-only">4K</span>
+                    <span class="wm free-only"><svg aria-hidden="true"><use href="#curve-bold"/></svg>Unflat</span>
+                  </div>
+                  <div class="group">
+                    <div class="row"><span class="k" data-i18n="sheet.format">Formato</span>
+                      <span class="v"><span class="free-only">HEVC 10-bit</span><span class="pro-only">ProRes 422 HQ</span></span></div>
+                    <div class="row"><span class="k" data-i18n="sheet.res">Resolución</span>
+                      <span class="v">
+                        <span class="mini-seg free-only"><span class="on">720p</span><span>1080p <svg class="lock"><use href="#lock"/></svg></span><span>4K <svg class="lock"><use href="#lock"/></svg></span></span>
+                        <span class="mini-seg pro-only"><span>720p</span><span>1080p</span><span class="on">4K</span></span>
+                      </span></div>
+                    <div class="row"><span class="k">Color</span>
+                      <span class="v"><span class="free-only">Rec.709 SDR</span><span class="pro-only">HDR HLG</span></span></div>
+                    <div class="row pro-only"><span class="k" data-i18n="sheet.sdr">Copia SDR para compartir</span><span class="switch"></span></div>
+                    <div class="row free-only"><span class="k" data-i18n="sheet.logo">Logo de Unflat</span>
+                      <span class="v"><span data-i18n="sheet.logov">Abajo a la derecha</span><span class="sub" data-i18n="sheet.logosub">Quitar con Pro</span></span></div>
+                    <div class="row"><span class="k" data-i18n="sheet.dest">Destino</span>
+                      <span class="v"><span class="free-only" data-i18n="sheet.photos">Fotos</span><span class="pro-only" data-i18n="sheet.files">Archivos</span></span></div>
+                  </div>
+                  <p class="app-foot" data-i18n="sheet.foot">Mismos fps que el clip. El audio, el timecode y los metadatos se copian tal cual.</p>
+                  <span class="app-btn" data-i18n="sheet.go">Exportar</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <figcaption data-i18n="mock.example">Ejemplo</figcaption>
+        </figure>
+      </article>
+    </div>
+  </section>
+
+  <section class="section" id="camera">
+    <div class="wrap">
+      <div class="grid head">
+        <p class="rail" data-i18n="cam.kicker">Cámara</p>
+        <h2 class="main" data-i18n="cam.title">Filmá en Log desde Unflat.</h2>
+      </div>
+      <div class="grid">
+        <div class="main cam">
+          <p data-i18n="cam.body">La cámara de Unflat graba Apple Log en HEVC de 10 bits, unas diez veces más liviano que ProRes, sin tocar los ajustes del iPhone. Cada toma entra a tus clips con el look con el que la miraste. Es gratis, con todas sus herramientas.</p>
+          <dl class="reqs">
+            <div><dt data-i18n="cam.auto">Automático</dt><dd data-i18n="cam.autov">Elegís el lente, el encuadre y los cuadros por segundo. La exposición cuida que nada se queme ni quede tan oscuro que un LUT no lo levante, con el obturador a 180°.</dd></div>
+            <div><dt data-i18n="cam.manual">Manual</dt><dd data-i18n="cam.manualv">ISO, obturación en grados o en velocidad, Kelvin y tinte, foco con peaking y lupa, códec, bitrate y cámara lenta.</dd></div>
+            <div><dt data-i18n="cam.mon">Monitoreo</dt><dd data-i18n="cam.monv">Cualquier look o LUT en pantalla, falsos colores, zebras, forma de onda e histograma. El archivo siempre queda en Log.</dd></div>
+            <div><dt data-i18n="cam.frame">Encuadre</dt><dd data-i18n="cam.framev">De 9:16 vertical a 2.39:1, con guías en pantalla. El recorte se aplica al exportar y lo podés cambiar después.</dd></div>
+            <div><dt data-i18n="cam.audio">Audio y timecode</dt><dd data-i18n="cam.audiov">Micrófono del iPhone, USB-C o AirPods, con medidores. Pista de timecode que leen Resolve y Premiere.</dd></div>
+            <div><dt data-i18n="cam.dest">Destino</dt><dd data-i18n="cam.destv">Fotos, una carpeta en Archivos o un SSD por USB-C.</dd></div>
+          </dl>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="plans">
+    <div class="wrap">
+      <div class="grid head">
+        <p class="rail" data-i18n="plans.kicker">Gratis y Pro</p>
+        <h2 class="main" data-i18n="plans.title">Probá todo gratis. Pasate a Pro cuando necesites más.</h2>
+      </div>
+      <div class="grid">
+        <div class="plans">
+          <article class="plan">
+            <div>
+              <p class="plan-name" data-i18n="free.name">Gratis</p>
+              <p class="price"><span class="amt">US$0</span></p>
+              <p class="plan-sub" data-i18n="free.sub">Para corregir y compartir.</p>
+            </div>
+            <ul class="items">
+              <li data-i18n="f1">Importá clips y LUTs <code>.cube</code></li>
+              <li data-i18n="f11">La cámara en Log, con todas sus herramientas</li>
+              <li data-i18n="f10">3 looks incluidos: Clara, Matinée y Plata</li>
+              <li data-i18n="f2">Conversión oficial de Apple, Apple Log → Rec.709</li>
+              <li data-i18n="f3">Exposición, balance de blancos, contraste, tonos y saturación</li>
+              <li data-i18n="f4">Comparador antes y después, y pantalla completa</li>
+              <li data-i18n="f8">Histograma para medir la exposición</li>
+              <li data-i18n="f9">Agregar a Unflat desde el menú Compartir de Fotos y Archivos</li>
+              <li data-i18n="f5">Exportación en HEVC 10-bit y H.264</li>
+              <li data-i18n="f6">Rec.709 SDR, listo para WhatsApp o cualquier app</li>
+              <li class="limit" data-i18n="f7">720p, con el logo de Unflat abajo a la derecha</li>
+            </ul>
+          </article>
+          <article class="plan">
+            <div>
+              <p class="plan-name"><svg aria-hidden="true"><use href="#curve"/></svg>Unflat Pro</p>
+              <p class="price"><span class="amt">US$19.99</span><span class="once" data-i18n="pro.once">al año</span></p>
+              <p class="plan-sub" data-i18n="pro.sub">Con 7 días gratis. O US$2.99 al mes, o US$39.99 de por vida.</p>
+            </div>
+            <ul class="items">
+              <li class="all" data-i18n="p0">Todo lo de Gratis, y además:</li>
+              <li data-i18n="pr0">12 looks Pro: Estreno, Ceniza, Sombra, Trasnoche y más</li>
+              <li data-i18n="pr1">Sin logo</li>
+              <li data-i18n="pr2">HD (1080p) y 4K</li>
+              <li data-i18n="pr3">ProRes 422 HQ, 422 y LT</li>
+              <li data-i18n="pr4">Salida HDR HLG, con una copia SDR para compartir</li>
+              <li data-i18n="pr5">Exportación en lote: varios clips en cola</li>
+              <li data-i18n="pr6">Presets para guardar, aplicar y compartir como <code>.unflatpreset</code></li>
+              <li data-i18n="pr7">Forma de onda, desfile RGB y falsos colores</li>
+              <li data-i18n="pr8">La acción Aplicar preset en Atajos</li>
+            </ul>
+          </article>
+        </div>
+        <p class="fine" data-i18n="plans.fine">Las suscripciones se renuevan solas hasta que las canceles en Ajustes. Pro, por suscripción o de por vida, se puede restaurar en otro iPhone. El precio puede variar según el país.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <div class="grid head">
+        <p class="rail" data-i18n="priv.kicker">Privacidad</p>
+        <div class="main priv">
+          <h2 data-i18n="priv.title">Tus videos no salen de tu iPhone.</h2>
+          <p data-i18n="priv.body">Unflat procesa todo en el teléfono, con la GPU. No te pide una cuenta, no muestra anuncios y no te sigue.</p>
+          <p class="priv-link"><a href="privacy.html" data-i18n="priv.link">Leer la política de privacidad</a></p>
+        </div>
+      </div>
+      <div class="grid head">
+        <p class="rail" data-i18n="req.kicker">Requisitos</p>
+        <dl class="main reqs">
+          <div><dt data-i18n="req.os">Sistema</dt><dd data-i18n="req.osv">iOS 26 o posterior</dd></div>
+          <div><dt data-i18n="req.log">Para grabar Apple Log</dt><dd data-i18n="req.logv">iPhone 15 Pro o posterior (modelos Pro)</dd></div>
+          <div><dt data-i18n="req.other">Otros clips</dt><dd data-i18n="req.otherv">Los ajustes y los LUTs para Rec.709 también funcionan con clips Rec.709</dd></div>
+          <div><dt data-i18n="req.lang">Idiomas</dt><dd data-i18n="req.langv">Español e inglés</dd></div>
+          <div><dt data-i18n="req.a11y">Accesibilidad</dt><dd>VoiceOver</dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="faq">
+    <div class="wrap">
+      <div class="grid head">
+        <p class="rail" data-i18n="faq.kicker">Preguntas</p>
+        <h2 class="main" data-i18n="faq.title">Preguntas frecuentes</h2>
+      </div>
+      <div class="grid">
+        <div class="main">
+          <div class="qa" id="q-log">
+            <h3 data-i18n="q1">¿Qué es Apple Log?</h3>
+            <p data-i18n="a1">Es un perfil de grabación de los iPhone Pro que guarda más rango dinámico en las luces y en las sombras. Por eso el video se ve gris y lavado hasta que lo corregís. Unflat hace esa corrección.</p>
+          </div>
+          <div class="qa" id="q-luts">
+            <h3 data-i18n="q2">¿Puedo usar mis propios LUTs?</h3>
+            <p data-i18n="a2">Sí. Importá cualquier LUT <code>.cube</code> desde Archivos. Unflat marca si espera Apple Log o Rec.709 y te avisa si no coincide con el clip. Vienen incluidos el LUT oficial de Apple y 15 looks de Unflat.</p>
+          </div>
+          <div class="qa" id="q-free">
+            <h3 data-i18n="q3">¿Por qué la versión gratis exporta en 720p con logo?</h3>
+            <p data-i18n="a3">Para que pruebes todo el proceso, de la importación a la exportación, sin pagar. Con Pro exportás en HD y 4K, sin logo y con los 12 looks Pro.</p>
+          </div>
+          <div class="qa" id="q-sub">
+            <h3 data-i18n="q4">¿Pro es una suscripción?</h3>
+            <p data-i18n="a4">Como prefieras: suscripción anual (con 7 días gratis) o mensual, o un solo pago de por vida. La suscripción se cancela cuando quieras en Ajustes. Si cambiás de iPhone, recuperás Pro con Restaurar compras.</p>
+          </div>
+          <div class="qa" id="q-bg">
+            <h3 data-i18n="q5">¿Qué pasa si salgo de la app mientras exporta?</h3>
+            <p data-i18n="a5">La exportación sigue en segundo plano. El iPhone te muestra el progreso y la podés cancelar cuando quieras.</p>
+          </div>
+          <div class="qa" id="q-shortcuts">
+            <h3 data-i18n="q6">¿Puedo usar Unflat desde Atajos?</h3>
+            <p data-i18n="a6">Sí, con Pro. La acción Aplicar preset exporta un video con uno de tus presets y se lo pasa a la acción siguiente, por ejemplo Guardar en álbum de fotos. Unflat se abre mientras exporta.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="grid">
+      <a class="brand foot-brand" href="#top" aria-label="Unflat"><svg aria-hidden="true"><use href="#curve"/></svg><span>Unflat</span></a>
+      <div class="foot-tm">
+        <p class="foot-links"><a href="privacy.html" data-i18n="foot.privacy">Política de privacidad</a><a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/" data-i18n="foot.terms">Términos de uso</a></p>
+        <p data-i18n="foot.tm">© 2026 Unflat. Apple, Apple Log, iPhone, ProRes y App Store son marcas de Apple Inc.</p>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+(() => {
+  "use strict";
+
+  /* ---------------- language ---------------- */
+  const EN = {
+    "nav.how": "How it works",
+    "nav.cam": "Camera",
+    "nav.plans": "Free and Pro",
+    "nav.faq": "FAQ",
+    "hero.eyebrow": "For iPhone · Apple Log",
+    "hero.title": '<span class="dim">From flat Log</span><br>to finished color,<br>on your iPhone.',
+    "hero.lede": "Unflat applies its own looks and your <code>.cube</code> LUTs to your Apple Log clips, with Apple’s official conversion, fine adjustments and a before-and-after comparator. Export to HEVC, H.264 or ProRes without touching a computer. And its camera films in Log.",
+    "hero.soon": "Coming soon to the App Store",
+    "hero.price": "Free · Pro US$19.99 a year, with 7 days free",
+    "cmp.before": "Before · Apple Log",
+    "cmp.after": "After · LUT + Rec.709",
+    "cmp.hint": "Drag the line to compare.",
+    "cmp.caption": "Flat Log frames. The after is computed on this page: conversion to Rec.709 and a look.",
+    "sc.portrait": "Portrait",
+    "sc.night": "Night",
+    "sc.coast": "Coast",
+    "sc.lake": "Lake",
+    "how.kicker": "How it works",
+    "how.title": "Three steps, all on your phone.",
+    "s1.num": "Step 1",
+    "s1.title": "Import",
+    "s1.body": "Bring in clips from Photos or Files, even from an external SSD, without copying them.",
+    "s1.more": "Unflat reads the clip’s technical info and detects whether it was shot in Apple Log. Play it back with scrubbing and frame-by-frame stepping. You can also send them from the Share menu in Photos, with Add to Unflat, or film them with Unflat’s camera.",
+    "mock1.back": "Clips",
+    "mock1.title": "Info",
+    "mock.example": "Example",
+    "mock1.where": "External SSD · not copied",
+    "mock1.codec": "Codec",
+    "mock1.size": "Size",
+    "mock1.fps": "Frame rate",
+    "mock1.fpsv": "29.97 fps",
+    "mock1.dur": "Duration",
+    "mock1.tc": "Start timecode",
+    "s2.num": "Step 2",
+    "s2.title": "Grade",
+    "s2.body": "Pick one of Unflat’s looks or a LUT from your library, and how much of it to apply. Apple’s official conversion takes the Log to Rec.709 before your LUT.",
+    "s2.more": "If a LUT doesn’t match the clip, Unflat warns you. Compare by pressing and holding or with the split view, and turn your iPhone for full screen. Check exposure live with the histogram, waveform, RGB parade and false color.",
+    "pipe.title": "What happens to every frame",
+    "p1.t": "Source",
+    "p2.t": "Exposure and white balance",
+    "p2.d": "Temperature and tint, in linear light",
+    "p3.t": "Technical conversion",
+    "p3.d": "Apple’s official LUT · Apple Log → Rec.709",
+    "p4.t": "Your LUT",
+    "p4.d": ".cube · 0 to 100% intensity",
+    "p5.t": "Output",
+    "p5.d": "Rec.709 SDR, or HDR HLG with Pro",
+    "p6.t": "Contrast and tones",
+    "p6.d": "Blacks · shadows · highlights · whites · saturation",
+    "pipe.note": "The preview and the exported file come from the same process, on the GPU: what you see is what you export.",
+    "s3.num": "Step 3",
+    "s3.title": "Export",
+    "s3.body": "HEVC 10-bit or H.264, to Photos or a folder in Files. Before you start, you see how big it will be next to your free space.",
+    "s3.more": "If you leave the app, the export keeps going in the background, with progress and a cancel button. Audio, timecode and metadata are copied as they are.",
+    "demo.free": "Free",
+    "demo.hint": "Tap Free or Pro to see what changes.",
+    "sheet.cancel": "Cancel",
+    "sheet.title": "Export",
+    "sheet.format": "Format",
+    "sheet.res": "Resolution",
+    "sheet.sdr": "SDR copy for sharing",
+    "sheet.logo": "Unflat logo",
+    "sheet.logov": "Bottom right",
+    "sheet.logosub": "Remove with Pro",
+    "sheet.dest": "Destination",
+    "sheet.photos": "Photos",
+    "sheet.files": "Files",
+    "sheet.foot": "Same frame rate as the clip. Audio, timecode and metadata are copied as they are.",
+    "sheet.go": "Export",
+    "plans.kicker": "Free and Pro",
+    "plans.title": "Try everything for free. Go Pro when you need more.",
+    "free.name": "Free",
+    "free.sub": "To grade and share.",
+    "f1": "Import clips and <code>.cube</code> LUTs",
+    "f11": "The Log camera, with all its tools",
+    "cam.kicker": "Camera",
+    "cam.title": "Film in Log from Unflat.",
+    "cam.body": "Unflat’s camera records Apple Log in 10-bit HEVC, about ten times lighter than ProRes, without touching your iPhone’s settings. Each take lands in your clips with the look you monitored it with. It’s free, with all its tools.",
+    "cam.auto": "Auto",
+    "cam.autov": "Pick the lens, the framing and the frame rate. Exposure keeps anything from clipping or getting too dark for a LUT to lift, with the shutter at 180°.",
+    "cam.manual": "Manual",
+    "cam.manualv": "ISO, shutter in degrees or speed, Kelvin and tint, focus with peaking and magnifier, codec, bitrate and slow motion.",
+    "cam.mon": "Monitoring",
+    "cam.monv": "Any look or LUT on screen, false color, zebras, waveform and histogram. The file always stays in Log.",
+    "cam.frame": "Framing",
+    "cam.framev": "From 9:16 vertical to 2.39:1, with on-screen guides. The crop is applied when you export, and you can change it later.",
+    "cam.audio": "Audio and timecode",
+    "cam.audiov": "iPhone mic, USB-C mic or AirPods, with meters. A timecode track that Resolve and Premiere read.",
+    "cam.dest": "Destination",
+    "cam.destv": "Photos, a folder in Files or an SSD over USB-C.",
+    "f10": "3 built-in looks: Clara, Matinée and Plata",
+    "f2": "Apple’s official Apple Log → Rec.709 conversion",
+    "f3": "Exposure, white balance, contrast, tones and saturation",
+    "f4": "Before-and-after comparator and full screen",
+    "f8": "Histogram to check exposure",
+    "f9": "Add to Unflat from the Share menu in Photos and Files",
+    "f5": "HEVC 10-bit and H.264 export",
+    "f6": "Rec.709 SDR, ready for WhatsApp or any app",
+    "f7": "720p, with the Unflat logo at the bottom right",
+    "pro.once": "a year",
+    "pro.sub": "With 7 days free. Or US$2.99 a month, or US$39.99 for life.",
+    "p0": "Everything in Free, plus:",
+    "pr0": "12 Pro looks: Estreno, Ceniza, Sombra, Trasnoche and more",
+    "pr1": "No logo",
+    "pr2": "HD (1080p) and 4K",
+    "pr3": "ProRes 422 HQ, 422 and LT",
+    "pr4": "HDR HLG output, with an SDR copy for sharing",
+    "pr5": "Batch export: several clips in a queue",
+    "pr6": "Presets to save, apply and share as <code>.unflatpreset</code>",
+    "pr7": "Waveform, RGB parade and false color",
+    "pr8": "The Apply Preset action in Shortcuts",
+    "plans.fine": "Subscriptions renew automatically until you cancel them in Settings. Pro, by subscription or for life, can be restored on another iPhone. Price may vary by country.",
+    "priv.kicker": "Privacy",
+    "priv.title": "Your videos never leave your iPhone.",
+    "priv.body": "Unflat does all the processing on the phone, on the GPU. It doesn’t ask for an account, show ads or track you.",
+    "priv.link": "Read the privacy policy",
+    "req.kicker": "Requirements",
+    "req.os": "System",
+    "req.osv": "iOS 26 or later",
+    "req.log": "To shoot Apple Log",
+    "req.logv": "iPhone 15 Pro or later (Pro models)",
+    "req.other": "Other clips",
+    "req.otherv": "Adjustments and Rec.709 LUTs also work on Rec.709 clips",
+    "req.lang": "Languages",
+    "req.langv": "English and Spanish",
+    "req.a11y": "Accessibility",
+    "faq.kicker": "Questions",
+    "faq.title": "Frequently asked questions",
+    "q1": "What is Apple Log?",
+    "a1": "It’s a recording profile on iPhone Pro models that keeps more dynamic range in the highlights and shadows. That’s why the footage looks gray and washed out until you grade it. Unflat does that grading.",
+    "q2": "Can I use my own LUTs?",
+    "a2": "Yes. Import any <code>.cube</code> LUT from Files. Unflat marks whether it expects Apple Log or Rec.709 and warns you if it doesn’t match the clip. Apple’s official LUT and 15 Unflat looks come included.",
+    "q3": "Why does the free version export in 720p with a logo?",
+    "a3": "So you can try the whole process, from import to export, without paying. With Pro you export in HD and 4K, without the logo and with the 12 Pro looks.",
+    "q4": "Is Pro a subscription?",
+    "a4": "Your choice: a yearly subscription (with 7 days free) or a monthly one, or a single lifetime payment. Cancel the subscription anytime in Settings. If you switch iPhones, get Pro back with Restore Purchases.",
+    "q5": "What happens if I leave the app while it exports?",
+    "a5": "The export keeps going in the background. Your iPhone shows the progress, and you can cancel it at any time.",
+    "q6": "Can I use Unflat from Shortcuts?",
+    "a6": "Yes, with Pro. The Apply Preset action exports a video with one of your presets and passes it to the next action, such as Save to Photo Album. Unflat opens while it exports.",
+    "foot.privacy": "Privacy policy",
+    "foot.terms": "Terms of use",
+    "foot.tm": "© 2026 Unflat. Apple, Apple Log, iPhone, ProRes and App Store are trademarks of Apple Inc."
+  };
+  const EN_ARIA = {
+    "nav.aria": "Sections",
+    "lang.aria": "Language",
+    "cmp.aria": "Compare before and after",
+    "sc.aria": "Scenes",
+    "mock1.aria": "Example of a clip’s info",
+    "sheet.aria": "Example of the export sheet"
+  };
+  const textNodes = [...document.querySelectorAll("[data-i18n]")];
+  const ariaNodes = [...document.querySelectorAll("[data-i18n-aria]")];
+  const ES = {}, ES_ARIA = {};
+  textNodes.forEach(el => { if (!(el.dataset.i18n in ES)) ES[el.dataset.i18n] = el.innerHTML; });
+  ariaNodes.forEach(el => { ES_ARIA[el.dataset.i18nAria] = el.getAttribute("aria-label"); });
+  const langButtons = [...document.querySelectorAll(".lang button")];
+
+  function setLang(lang) {
+    const dict = lang === "en" ? EN : ES;
+    const aria = lang === "en" ? EN_ARIA : ES_ARIA;
+    document.documentElement.lang = lang;
+    textNodes.forEach(el => { const v = dict[el.dataset.i18n]; if (v != null) el.innerHTML = v; });
+    ariaNodes.forEach(el => { const v = aria[el.dataset.i18nAria]; if (v != null) el.setAttribute("aria-label", v); });
+    langButtons.forEach(b => b.setAttribute("aria-pressed", String(b.dataset.lang === lang)));
+  }
+  langButtons.forEach(b => b.addEventListener("click", () => {
+    setLang(b.dataset.lang);
+    try { localStorage.setItem("unflat-lang", b.dataset.lang); } catch (e) {}
+  }));
+  let saved = null;
+  try { saved = localStorage.getItem("unflat-lang"); } catch (e) {}
+  const browserLang = (navigator.language || "es").toLowerCase();
+  setLang(saved === "en" || saved === "es" ? saved : (browserLang.startsWith("es") ? "es" : "en"));
+
+  /* ---------------- plan toggle ---------------- */
+  const sheet = document.getElementById("sheet");
+  const planButtons = [...document.querySelectorAll(".seg button")];
+  planButtons.forEach(b => b.addEventListener("click", () => {
+    sheet.dataset.plan = b.dataset.plan;
+    planButtons.forEach(o => o.setAttribute("aria-pressed", String(o === b)));
+  }));
+
+  /* ---------------- the scenes ----------------
+     Flat Log frames (Rec.2020). Each is decoded once to linear light in Rec.709 primaries, and every version
+     on the page comes from that buffer: the Log as shot, Apple's neutral conversion and the graded look. */
+  const SCENES = [
+    { src: "img/scene-portrait.jpg", focus: [0.5, 0.42], gain: 1 },
+    { src: "img/scene-night.jpg", focus: [0.62, 0.5], gain: 1 },
+    { src: "img/scene-coast.jpg", focus: [0.56, 0.5], gain: 0.7 },
+    { src: "img/scene-lake.jpg", focus: [0.4, 0.5], gain: 0.65 }
+  ];
+  const sm = t => t * t * (3 - 2 * t);
+  const clamp01 = x => x < 0 ? 0 : x > 1 ? 1 : x;
+  const smoothstep = (a, b, x) => sm(clamp01((x - a) / (b - a)));
+
+  const images = [];
+  function loadScene(i) {
+    if (!images[i]) images[i] = new Promise((resolve, reject) => {
+      const img = new Image();
+      img.decoding = "async";
+      img.onload = () => resolve(img);
+      img.onerror = reject;
+      img.src = SCENES[i].src;
+    });
+    return images[i];
+  }
+
+  // Draws the frame into W×H, cropped to that shape around the scene's subject.
+  function drawFrame(ctx, img, W, H, focus) {
+    const nw = img.naturalWidth, nh = img.naturalHeight, target = W / H;
+    let cw = nw, ch = nw / target;
+    if (ch > nh) { ch = nh; cw = nh * target; }
+    const sx = Math.max(0, Math.min(nw - cw, focus[0] * nw - cw / 2));
+    const sy = Math.max(0, Math.min(nh - ch, focus[1] * nh - ch / 2));
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(img, sx, sy, cw, ch, 0, 0, W, H);
+  }
+
+  function appleLogDecode(y) {
+    if (y >= 47.28711236 * (0.01 + 0.05641088) ** 2) return 2 ** ((y - 0.69336945) / 0.08550479) - 0.00964052;
+    if (y > 0) return Math.sqrt(y / 47.28711236) - 0.05641088;
+    return -0.05641088;
+  }
+  const DECODE = Float32Array.from({ length: 256 }, (_, i) => appleLogDecode(i / 255));
+
+  function linearFrom(scene, img, W, H) {
+    const c = document.createElement("canvas");
+    c.width = W; c.height = H;
+    const ctx = c.getContext("2d", { willReadFrequently: true });
+    drawFrame(ctx, img, W, H, scene.focus);
+    const d = ctx.getImageData(0, 0, W, H).data, k = scene.gain;
+    const buf = new Float32Array(W * H * 3);
+    for (let i = 0, j = 0; i < d.length; i += 4, j += 3) {
+      const r = DECODE[d[i]] * k, g = DECODE[d[i + 1]] * k, b = DECODE[d[i + 2]] * k;
+      buf[j] = 1.6605 * r - 0.5876 * g - 0.0728 * b;
+      buf[j + 1] = -0.1246 * r + 1.1329 * g - 0.0083 * b;
+      buf[j + 2] = -0.0182 * r - 0.1006 * g + 1.1187 * b;
+    }
+    return buf;
+  }
+
+  function appleLog(x) {
+    if (x >= 0.01) return 0.08550479 * Math.log2(x + 0.00964052) + 0.69336945;
+    if (x >= -0.05641088) { const d = x + 0.05641088; return 47.28711236 * d * d; }
+    return 0;
+  }
+  function srgb(x) { x = clamp01(x); return x <= 0.0031308 ? 12.92 * x : 1.055 * Math.pow(x, 1 / 2.4) - 0.055; }
+  function filmic(x) { x = Math.max(0, x); return clamp01((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14)); }
+
+  // Looks: linear Rec.709 in, display values 0…1 out.
+  function pxLog(r, g, b, o) {
+    o[0] = appleLog(0.6274 * r + 0.3293 * g + 0.0433 * b);
+    o[1] = appleLog(0.0691 * r + 0.9195 * g + 0.0114 * b);
+    o[2] = appleLog(0.0164 * r + 0.0880 * g + 0.8956 * b);
+  }
+  // The source as shot: a little under and cool, before exposure and white balance.
+  function pxLogRaw(r, g, b, o) { pxLog(r * 0.6, g * 0.62, b * 0.7, o); }
+  function pxTech(r, g, b, o) { o[0] = srgb(filmic(r * 0.95)); o[1] = srgb(filmic(g * 0.95)); o[2] = srgb(filmic(b * 0.95)); }
+  function pxGrade(r, g, b, o) {
+    r *= 0.95; g *= 0.95; b *= 0.95;
+    const L = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    const sh = 1 - smoothstep(0, 0.22, L), hi = smoothstep(0.2, 1.4, L);
+    r *= 1 - 0.22 * sh + 0.10 * hi; g *= 1 + 0.04 * sh; b *= 1 + 0.20 * sh - 0.16 * hi;
+    const L2 = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    r = L2 + (r - L2) * 1.12; g = L2 + (g - L2) * 1.12; b = L2 + (b - L2) * 1.12;
+    o[0] = srgb(filmic(r)); o[1] = srgb(filmic(g)); o[2] = srgb(filmic(b));
+  }
+  const mixTmp = [0, 0, 0];
+  function pxLUT(r, g, b, o) {
+    pxTech(r, g, b, mixTmp); pxGrade(r, g, b, o);
+    for (let c = 0; c < 3; c++) o[c] = mixTmp[c] + (o[c] - mixTmp[c]) * 0.75;
+  }
+  function pxFinal(r, g, b, o) {
+    pxGrade(r, g, b, o);
+    for (let c = 0; c < 3; c++) o[c] = clamp01(0.5 + (o[c] - 0.5) * 1.16);
+    const L = 0.2126 * o[0] + 0.7152 * o[1] + 0.0722 * o[2];
+    for (let c = 0; c < 3; c++) o[c] = clamp01(L + (o[c] - L) * 1.08);
+  }
+
+  function encode(buf, W, H, px, grain) {
+    const img = new ImageData(W, H), d = img.data, o = [0, 0, 0];
+    let seed = 2463534242;
+    for (let i = 0, j = 0; j < buf.length; j += 3, i += 4) {
+      px(buf[j], buf[j + 1], buf[j + 2], o);
+      let n = 0;
+      if (grain) { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; n = (seed / 4294967296 - 0.5) * grain; }
+      d[i] = (o[0] + n) * 255; d[i + 1] = (o[1] + n) * 255; d[i + 2] = (o[2] + n) * 255; d[i + 3] = 255;
+    }
+    return img;
+  }
+
+  /* ---------------- frame + comparator ---------------- */
+  const screen = document.getElementById("screen");
+  const afterCanvas = document.getElementById("after");
+  const beforeCanvas = document.getElementById("before");
+  const handle = document.getElementById("handle");
+  const thumb = document.getElementById("thumb");
+  const chip = document.getElementById("chip");
+  const sceneButtons = [...document.querySelectorAll(".scenes button")];
+  let split = 50, lastKey = "", current = 0;
+
+  function setSplit(p) {
+    split = Math.max(0, Math.min(100, p));
+    screen.style.setProperty("--split", split + "%");
+    handle.setAttribute("aria-valuenow", String(Math.round(split)));
+    handle.setAttribute("aria-valuetext", Math.round(split) + " %");
+  }
+
+  // Draws src into dst, cropped from the center to dst's shape.
+  function drawCover(dst, src) {
+    const box = dst.getBoundingClientRect();
+    if (!box.width || !src.width) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    dst.width = Math.round(box.width * dpr); dst.height = Math.round(box.height * dpr);
+    const sw = src.width, sh = src.height, target = dst.width / dst.height;
+    let cw = sw, ch = sw / target;
+    if (ch > sh) { ch = sh; cw = sh * target; }
+    const ctx = dst.getContext("2d");
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(src, (sw - cw) / 2, (sh - ch) / 2, cw, ch, 0, 0, dst.width, dst.height);
+  }
+  function drawCrops() { drawCover(thumb, afterCanvas); drawCover(chip, beforeCanvas); }
+
+  async function render() {
+    const box = screen.getBoundingClientRect();
+    if (!box.width) return;
+    const index = current, scene = SCENES[index];
+    let img;
+    try { img = await loadScene(index); } catch (e) { return; }
+    if (index !== current) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    let W = Math.round(box.width * dpr), H = Math.round(box.height * dpr);
+    const maxW = img.naturalWidth;
+    if (W > maxW) { H = Math.round(H * maxW / W); W = maxW; }
+    const key = index + ":" + W + "x" + H;
+    if (key === lastKey) return;
+    lastKey = key;
+    const lin = linearFrom(scene, img, W, H);
+    afterCanvas.width = beforeCanvas.width = W;
+    afterCanvas.height = beforeCanvas.height = H;
+    afterCanvas.getContext("2d").putImageData(encode(lin, W, H, pxGrade, 0.008), 0, 0);
+    drawFrame(beforeCanvas.getContext("2d"), img, W, H, scene.focus);
+    drawCrops();
+  }
+
+  // The six stages of the pipeline, from one small render of the first scene.
+  async function renderStages() {
+    const W = 280, H = 158;
+    let img;
+    try { img = await loadScene(0); } catch (e) { return; }
+    const lin = linearFrom(SCENES[0], img, W, H);
+    const looks = [pxLogRaw, pxLog, pxTech, pxLUT, pxGrade, pxFinal];
+    document.querySelectorAll("canvas.stage").forEach((c, i) => {
+      c.width = W; c.height = H;
+      c.getContext("2d").putImageData(encode(lin, W, H, looks[i] || pxGrade, 0.006), 0, 0);
+    });
+  }
+
+  sceneButtons.forEach(b => b.addEventListener("click", () => {
+    current = Number(b.dataset.scene);
+    sceneButtons.forEach(o => o.setAttribute("aria-pressed", String(o === b)));
+    render();
+  }));
+
+  let dragging = false;
+  function fromEvent(e) {
+    const box = screen.getBoundingClientRect();
+    setSplit(((e.clientX - box.left) / box.width) * 100);
+  }
+  screen.addEventListener("pointerdown", e => {
+    dragging = true; cancelSweep();
+    try { screen.setPointerCapture(e.pointerId); } catch (err) {}
+    fromEvent(e);
+  });
+  screen.addEventListener("pointermove", e => { if (dragging) fromEvent(e); });
+  const stop = () => { dragging = false; };
+  screen.addEventListener("pointerup", stop);
+  screen.addEventListener("pointercancel", stop);
+  handle.addEventListener("keydown", e => {
+    const step = e.shiftKey ? 10 : 2;
+    let next = null;
+    if (e.key === "ArrowLeft" || e.key === "ArrowDown") next = split - step;
+    else if (e.key === "ArrowRight" || e.key === "ArrowUp") next = split + step;
+    else if (e.key === "Home") next = 0;
+    else if (e.key === "End") next = 100;
+    if (next !== null) { e.preventDefault(); cancelSweep(); setSplit(next); }
+  });
+
+  // One sweep on load: the Log side slides back to reveal the grade.
+  let sweepFrame = 0;
+  function cancelSweep() { if (sweepFrame) cancelAnimationFrame(sweepFrame); sweepFrame = 0; }
+  function sweep() {
+    const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduce) return;
+    const from = 86, to = 50, dur = 1600, t0 = performance.now();
+    setSplit(from);
+    const tick = now => {
+      const t = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - t, 3);
+      setSplit(from + (to - from) * e);
+      sweepFrame = t < 1 ? requestAnimationFrame(tick) : 0;
+    };
+    sweepFrame = requestAnimationFrame(tick);
+  }
+
+  setSplit(50);
+  requestAnimationFrame(() => {
+    render().then(() => {
+      setTimeout(sweep, 200);
+      SCENES.forEach((_, i) => loadScene(i).catch(() => {}));
+    });
+    renderStages();
+  });
+
+  let resizeTimer = 0;
+  const onResize = () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => { render(); drawCrops(); }, 180); };
+  if ("ResizeObserver" in window) {
+    const ro = new ResizeObserver(onResize);
+    ro.observe(screen); ro.observe(thumb); ro.observe(chip);
+  } else window.addEventListener("resize", onResize);
+})();
+</script>
+</body>
+</html>
