@@ -553,7 +553,7 @@ footer p { font-size: 0.875rem; color: var(--ink-2); max-width: 60ch; }
                   <div class="navbar"><span class="nav-l" data-i18n="sheet.cancel">Cancelar</span><strong data-i18n="sheet.title">Exportar</strong><span></span></div>
                   <div class="thumb">
                     <canvas id="thumb" aria-hidden="true"></canvas>
-                    <span class="res-badge free-only">720p</span>
+                    <span class="res-badge free-only">1080p</span>
                     <span class="res-badge pro-only">4K</span>
                     <span class="wm free-only"><svg aria-hidden="true"><use href="#curve-bold"/></svg>Unflat</span>
                   </div>
@@ -562,7 +562,7 @@ footer p { font-size: 0.875rem; color: var(--ink-2); max-width: 60ch; }
                       <span class="v"><span class="free-only">HEVC 10-bit</span><span class="pro-only">ProRes 422 HQ</span></span></div>
                     <div class="row"><span class="k" data-i18n="sheet.res">Resolución</span>
                       <span class="v">
-                        <span class="mini-seg free-only"><span class="on">720p</span><span>1080p <svg class="lock"><use href="#lock"/></svg></span><span>4K <svg class="lock"><use href="#lock"/></svg></span></span>
+                        <span class="mini-seg free-only"><span>720p</span><span class="on">1080p</span><span>4K <svg class="lock"><use href="#lock"/></svg></span></span>
                         <span class="mini-seg pro-only"><span>720p</span><span>1080p</span><span class="on">4K</span></span>
                       </span></div>
                     <div class="row"><span class="k">Color</span>
@@ -632,7 +632,7 @@ footer p { font-size: 0.875rem; color: var(--ink-2); max-width: 60ch; }
               <li data-i18n="f9">Agregar a Unflat desde el menú Compartir de Fotos y Archivos</li>
               <li data-i18n="f5">Exportación en HEVC 10-bit y H.264</li>
               <li data-i18n="f6">Rec.709 SDR, listo para WhatsApp o cualquier app</li>
-              <li class="limit" data-i18n="f7">720p, con el logo de Unflat abajo a la derecha</li>
+              <li class="limit" data-i18n="f7">1080p, con el logo de Unflat abajo a la derecha</li>
             </ul>
           </article>
           <article class="plan">
@@ -645,7 +645,7 @@ footer p { font-size: 0.875rem; color: var(--ink-2); max-width: 60ch; }
               <li class="all" data-i18n="p0">Todo lo de Gratis, y además:</li>
               <li data-i18n="pr0">12 looks Pro: Estreno, Ceniza, Sombra, Trasnoche y más</li>
               <li data-i18n="pr1">Sin logo</li>
-              <li data-i18n="pr2">HD (1080p) y 4K</li>
+              <li data-i18n="pr2">4K y la resolución completa del clip</li>
               <li data-i18n="pr3">ProRes 422 HQ, 422 y LT</li>
               <li data-i18n="pr4">Salida HDR HLG, con una copia SDR para compartir</li>
               <li data-i18n="pr5">Exportación en lote: varios clips en cola</li>
@@ -675,7 +675,7 @@ footer p { font-size: 0.875rem; color: var(--ink-2); max-width: 60ch; }
         <dl class="main reqs">
           <div><dt data-i18n="req.os">Sistema</dt><dd data-i18n="req.osv">iOS 26 o posterior</dd></div>
           <div><dt data-i18n="req.log">Para grabar Apple Log</dt><dd data-i18n="req.logv">iPhone 15 Pro o posterior (modelos Pro)</dd></div>
-          <div><dt data-i18n="req.other">Otros clips</dt><dd data-i18n="req.otherv">Los ajustes y los LUTs para Rec.709 también funcionan con clips Rec.709</dd></div>
+          <div><dt data-i18n="req.other">Otros clips</dt><dd data-i18n="req.otherv">Los ajustes y los LUTs para Rec.709 también funcionan con clips Rec.709, y el Log de otras cámaras y drones, con su propio LUT</dd></div>
           <div><dt data-i18n="req.lang">Idiomas</dt><dd data-i18n="req.langv">Español e inglés</dd></div>
           <div><dt data-i18n="req.a11y">Accesibilidad</dt><dd>VoiceOver</dd></div>
         </dl>
@@ -697,11 +697,15 @@ footer p { font-size: 0.875rem; color: var(--ink-2); max-width: 60ch; }
           </div>
           <div class="qa" id="q-luts">
             <h3 data-i18n="q2">¿Puedo usar mis propios LUTs?</h3>
-            <p data-i18n="a2">Sí. Importá cualquier LUT <code>.cube</code> desde Archivos. Unflat marca si espera Apple Log o Rec.709 y te avisa si no coincide con el clip. Vienen incluidos el LUT oficial de Apple y 15 looks de Unflat.</p>
+            <p data-i18n="a2">Sí. Importá cualquier LUT <code>.cube</code> desde Archivos. Unflat marca si espera Apple Log, Rec.709 o el Log de otra cámara, y te avisa si no coincide con el clip. Vienen incluidos el LUT oficial de Apple y 15 looks de Unflat.</p>
+          </div>
+          <div class="qa" id="q-other">
+            <h3 data-i18n="q2b">¿Sirve con videos de otra cámara o de un dron?</h3>
+            <p data-i18n="a2b">Sí. ¿Filmás plano con otra cámara o con un dron? Traé su LUT y aplicalo en el iPhone. Unflat reconoce por el nombre los LUTs de S-Log3, D-Log M, V-Log, C-Log, N-Log, F-Log y LogC, y los aplica directo, sin conversión. Pasá el video al iPhone por AirDrop o desde Archivos.</p>
           </div>
           <div class="qa" id="q-free">
-            <h3 data-i18n="q3">¿Por qué la versión gratis exporta en 720p con logo?</h3>
-            <p data-i18n="a3">Para que pruebes todo el proceso, de la importación a la exportación, sin pagar. Con Pro exportás en HD y 4K, sin logo y con los 12 looks Pro.</p>
+            <h3 data-i18n="q3">¿Por qué la versión gratis exporta con logo?</h3>
+            <p data-i18n="a3">Para que pruebes todo el proceso, de la importación a la exportación, sin pagar. Con Pro exportás en 4K, sin logo y con los 12 looks Pro.</p>
           </div>
           <div class="qa" id="q-sub">
             <h3 data-i18n="q4">¿Pro es una suscripción?</h3>
@@ -837,13 +841,13 @@ footer p { font-size: 0.875rem; color: var(--ink-2); max-width: 60ch; }
     "f9": "Add to Unflat from the Share menu in Photos and Files",
     "f5": "HEVC 10-bit and H.264 export",
     "f6": "Rec.709 SDR, ready for WhatsApp or any app",
-    "f7": "720p, with the Unflat logo at the bottom right",
+    "f7": "1080p, with the Unflat logo at the bottom right",
     "pro.once": "a year",
     "pro.sub": "With 7 days free. Or US$2.99 a month, or US$39.99 for life.",
     "p0": "Everything in Free, plus:",
     "pr0": "12 Pro looks: Estreno, Ceniza, Sombra, Trasnoche and more",
     "pr1": "No logo",
-    "pr2": "HD (1080p) and 4K",
+    "pr2": "4K and the clip’s full resolution",
     "pr3": "ProRes 422 HQ, 422 and LT",
     "pr4": "HDR HLG output, with an SDR copy for sharing",
     "pr5": "Batch export: several clips in a queue",
@@ -861,7 +865,7 @@ footer p { font-size: 0.875rem; color: var(--ink-2); max-width: 60ch; }
     "req.log": "To shoot Apple Log",
     "req.logv": "iPhone 15 Pro or later (Pro models)",
     "req.other": "Other clips",
-    "req.otherv": "Adjustments and Rec.709 LUTs also work on Rec.709 clips",
+    "req.otherv": "Adjustments and Rec.709 LUTs also work on Rec.709 clips, and Log from other cameras and drones works with its own LUT",
     "req.lang": "Languages",
     "req.langv": "English and Spanish",
     "req.a11y": "Accessibility",
@@ -870,9 +874,11 @@ footer p { font-size: 0.875rem; color: var(--ink-2); max-width: 60ch; }
     "q1": "What is Apple Log?",
     "a1": "It’s a recording profile on iPhone Pro models that keeps more dynamic range in the highlights and shadows. That’s why the footage looks gray and washed out until you grade it. Unflat does that grading.",
     "q2": "Can I use my own LUTs?",
-    "a2": "Yes. Import any <code>.cube</code> LUT from Files. Unflat marks whether it expects Apple Log or Rec.709 and warns you if it doesn’t match the clip. Apple’s official LUT and 15 Unflat looks come included.",
-    "q3": "Why does the free version export in 720p with a logo?",
-    "a3": "So you can try the whole process, from import to export, without paying. With Pro you export in HD and 4K, without the logo and with the 12 Pro looks.",
+    "a2": "Yes. Import any <code>.cube</code> LUT from Files. Unflat marks whether it expects Apple Log, Rec.709 or another camera’s Log, and warns you if it doesn’t match the clip. Apple’s official LUT and 15 Unflat looks come included.",
+    "q2b": "Does it work with footage from another camera or a drone?",
+    "a2b": "Yes. Shoot flat on another camera or a drone? Bring its LUT and apply it on your iPhone. Unflat recognizes S-Log3, D-Log M, V-Log, C-Log, N-Log, F-Log and LogC LUTs by name and applies them directly, with no conversion. Move the video to your iPhone with AirDrop or from Files.",
+    "q3": "Why does the free version export with a logo?",
+    "a3": "So you can try the whole process, from import to export, without paying. With Pro you export in 4K, without the logo and with the 12 Pro looks.",
     "q4": "Is Pro a subscription?",
     "a4": "Your choice: a yearly subscription (with 7 days free) or a monthly one, or a single lifetime payment. Cancel the subscription anytime in Settings. If you switch iPhones, get Pro back with Restore Purchases.",
     "q5": "What happens if I leave the app while it exports?",
