@@ -1,4 +1,16 @@
 {
-  "minimumVersion": "1.4.0",
-  "storeURL": "https://apps.apple.com/app/id6845730568"
+  "minimumVersion": "1.6.0",
+  "storeURL": "https://apps.apple.com/app/id6845730568",
+  "whatsNew": {
+    "en": [
+      { "icon": "face.smiling", "text": "Skin tone: adjust only the skin (export with Pro)" },
+      { "icon": "slider.horizontal.3", "text": "8 ready-made presets (Pro)" },
+      { "icon": "camera.filters", "text": "New for free: the Warm Film look and vignette" }
+    ],
+    "es": [
+      { "icon": "face.smiling", "text": "Tono de piel: ajustá solo la piel (se exporta con Pro)" },
+      { "icon": "slider.horizontal.3", "text": "8 presets listos para usar (Pro)" },
+      { "icon": "camera.filters", "text": "Nuevo y gratis: el look Warm Film y la viñeta" }
+    ]
+  }
 }
