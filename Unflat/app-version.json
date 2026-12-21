@@ -1,16 +1,16 @@
 {
-  "minimumVersion": "1.6.0",
+  "minimumVersion": "1.6.1",
   "storeURL": "https://apps.apple.com/app/id6845730568",
   "whatsNew": {
     "en": [
-      { "icon": "face.smiling", "text": "Skin tone: adjust only the skin (export with Pro)" },
-      { "icon": "slider.horizontal.3", "text": "8 ready-made presets (Pro)" },
-      { "icon": "camera.filters", "text": "New for free: the Warm Film look and vignette" }
+      { "icon": "slider.horizontal.3", "text": "7 ready-made presets (Free)" },
+      { "icon": "camera.filters", "text": "The Arrabal look, now free too" },
+      { "icon": "crop.rotate", "text": "Rotated videos keep their full framing" }
     ],
     "es": [
-      { "icon": "face.smiling", "text": "Tono de piel: ajustá solo la piel (se exporta con Pro)" },
-      { "icon": "slider.horizontal.3", "text": "8 presets listos para usar (Pro)" },
-      { "icon": "camera.filters", "text": "Nuevo y gratis: el look Warm Film y la viñeta" }
+      { "icon": "slider.horizontal.3", "text": "7 presets listos para usar (Gratis)" },
+      { "icon": "camera.filters", "text": "El look Arrabal, ahora también gratis" },
+      { "icon": "crop.rotate", "text": "Los videos rotados conservan todo el encuadre" }
     ]
   }
 }
