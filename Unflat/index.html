@@ -125,7 +125,11 @@ h1 {
 .lede { font-size: clamp(1.125rem, 1.4vw, 1.3125rem); line-height: 1.5; color: var(--ink-2); max-width: 38ch; }
 .lede code { color: var(--ink); }
 .avail { display: grid; gap: 2px; padding-top: 3px; }
-.soon { font-weight: 600; }
+.get {
+  justify-self: start; margin-bottom: 8px; padding: 14px 24px; border-radius: 999px;
+  background: var(--ink); color: var(--ground); font-weight: 600; text-decoration: none;
+}
+.get:hover { opacity: 0.85; }
 .price-note { font-size: 0.9375rem; color: var(--ink-2); font-variant-numeric: tabular-nums; }
 @media (min-width: 900px) {
   .eyebrow { grid-column: 1 / span 3; }
@@ -434,7 +438,7 @@ footer p { font-size: 0.875rem; color: var(--ink-2); max-width: 60ch; }
         <p class="eyebrow" data-i18n="hero.eyebrow">Para iPhone · Apple Log</p>
         <p class="lede" data-i18n="hero.lede">Unflat aplica sus looks y tus LUTs <code>.cube</code> a tus clips de Apple Log, con la conversión oficial de Apple, ajustes finos y un comparador antes y después. Exportás en HEVC, H.264 o ProRes sin pasar por la compu. Y con su cámara filmás en Log.</p>
         <div class="avail">
-          <p class="soon" data-i18n="hero.soon">Próximamente en el App Store</p>
+          <a class="get" href="https://apps.apple.com/app/id6845730568" data-i18n="hero.get">Descargar en el App Store</a>
           <p class="price-note" data-i18n="hero.price">Gratis · Pro US$19.99 al año, con 7 días gratis</p>
         </div>
       </div>
@@ -751,7 +755,7 @@ footer p { font-size: 0.875rem; color: var(--ink-2); max-width: 60ch; }
     "hero.eyebrow": "For iPhone · Apple Log",
     "hero.title": '<span class="dim">From flat Log</span><br>to finished color,<br>on your iPhone.',
     "hero.lede": "Unflat applies its own looks and your <code>.cube</code> LUTs to your Apple Log clips, with Apple’s official conversion, fine adjustments and a before-and-after comparator. Export to HEVC, H.264 or ProRes without touching a computer. And its camera films in Log.",
-    "hero.soon": "Coming soon to the App Store",
+    "hero.get": "Download on the App Store",
     "hero.price": "Free · Pro US$19.99 a year, with 7 days free",
     "cmp.before": "Before · Apple Log",
     "cmp.after": "After · LUT + Rec.709",
