@@ -355,6 +355,20 @@ h3 { font-size: clamp(2rem, 3.4vw, 3.125rem); font-weight: 500; line-height: 1; 
 .reqs dt { color: var(--ink-2); }
 @media (max-width: 520px) { .reqs div { grid-template-columns: 1fr; } }
 
+/* ---------- user guide ---------- */
+.guide { display: grid; gap: clamp(40px, 5vw, 64px); }
+.guide > p { font-size: 1.1875rem; line-height: 1.45; max-width: 44ch; }
+.guide-pages { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap); }
+.guide-pages img { display: block; width: 100%; height: auto; border-radius: 6px; }
+@media (max-width: 600px) {
+  .guide-pages { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .guide-pages img:first-child { grid-column: 1 / -1; }
+}
+.guide-get { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 28px; }
+.guide-get .get { margin-bottom: 0; }
+.guide-get a:not(.get) { color: var(--ink-2); text-underline-offset: 4px; text-decoration-thickness: 1px; }
+.guide-get a:not(.get):hover { color: var(--ink); }
+
 /* ---------- FAQ ---------- */
 .qa {
   display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 5fr); gap: 10px var(--gap);
@@ -421,6 +435,7 @@ footer p { font-size: 0.875rem; color: var(--ink-2); max-width: 60ch; }
       <a href="#how" data-i18n="nav.how">Cómo funciona</a>
       <a href="#camera" data-i18n="nav.cam">Cámara</a>
       <a href="#plans" data-i18n="nav.plans">Gratis y Pro</a>
+      <a href="#guide" data-i18n="nav.guide">Guía</a>
       <a href="#faq" data-i18n="nav.faq">Preguntas</a>
     </nav>
     <div class="lang" role="group" aria-label="Idioma" data-i18n-aria="lang.aria">
@@ -688,6 +703,22 @@ footer p { font-size: 0.875rem; color: var(--ink-2); max-width: 60ch; }
     </div>
   </section>
 
+  <section class="section" id="guide">
+    <div class="wrap">
+      <div class="grid head">
+        <p class="rail" data-i18n="gd.kicker">Guía de usuario</p>
+        <h2 class="main" data-i18n="gd.title">Aprendé Unflat desde cero.</h2>
+      </div>
+      <div class="grid">
+        <div class="main guide">
+          <p data-i18n="gd.body">Filmar en Log, elegir un look, ajustar el color, exportar y manejar la cámara a distancia, paso a paso y con imágenes. Son 36 páginas en PDF, gratis.</p>
+          <div class="guide-pages" data-i18n="gd.pages"><img src="img/guide-es-1.jpg" width="760" height="1076" loading="lazy" alt="Portada de la guía de usuario de Unflat"><img src="img/guide-es-2.jpg" width="760" height="1076" loading="lazy" alt="Página de la guía: la pantalla de la cámara"><img src="img/guide-es-3.jpg" width="760" height="1076" loading="lazy" alt="Página de la guía: elegir un look"></div>
+          <p class="guide-get" data-i18n="gd.links"><a class="get" href="guide/Unflat_Guia_de_usuario.pdf">Abrir la guía en PDF</a><a href="guide/Unflat_User_Guide.pdf" lang="en" hreflang="en">Read it in English</a></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <section class="section" id="faq">
     <div class="wrap">
       <div class="grid head">
@@ -735,7 +766,7 @@ footer p { font-size: 0.875rem; color: var(--ink-2); max-width: 60ch; }
     <div class="grid">
       <a class="brand foot-brand" href="#top" aria-label="Unflat"><svg aria-hidden="true"><use href="#curve"/></svg><span>Unflat</span></a>
       <div class="foot-tm">
-        <p class="foot-links"><a href="privacy.html" data-i18n="foot.privacy">Política de privacidad</a><a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/" data-i18n="foot.terms">Términos de uso</a><a href="https://www.instagram.com/unflatpro/">Instagram</a></p>
+        <p class="foot-links"><a href="#guide" data-i18n="foot.guide">Guía de usuario</a><a href="privacy.html" data-i18n="foot.privacy">Política de privacidad</a><a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/" data-i18n="foot.terms">Términos de uso</a><a href="https://www.instagram.com/unflatpro/">Instagram</a></p>
         <p data-i18n="foot.tm">© 2026 Unflat. Apple, Apple Log, iPhone, ProRes y App Store son marcas de Apple Inc.</p>
       </div>
     </div>
@@ -751,6 +782,7 @@ footer p { font-size: 0.875rem; color: var(--ink-2); max-width: 60ch; }
     "nav.how": "How it works",
     "nav.cam": "Camera",
     "nav.plans": "Free and Pro",
+    "nav.guide": "Guide",
     "nav.faq": "FAQ",
     "hero.eyebrow": "For iPhone · Apple Log",
     "hero.title": '<span class="dim">From flat Log</span><br>to finished color,<br>on your iPhone.',
@@ -875,6 +907,11 @@ footer p { font-size: 0.875rem; color: var(--ink-2); max-width: 60ch; }
     "req.lang": "Languages",
     "req.langv": "English and Spanish",
     "req.a11y": "Accessibility",
+    "gd.kicker": "User guide",
+    "gd.title": "Learn Unflat from scratch.",
+    "gd.body": "Filming in Log, choosing a look, adjusting color, exporting and running the camera remotely, step by step and with pictures. It’s a free 36-page PDF.",
+    "gd.pages": '<img src="img/guide-en-1.jpg" width="760" height="1076" loading="lazy" alt="Cover of the Unflat user guide"><img src="img/guide-en-2.jpg" width="760" height="1076" loading="lazy" alt="Guide page: the camera screen"><img src="img/guide-en-3.jpg" width="760" height="1076" loading="lazy" alt="Guide page: choosing a look">',
+    "gd.links": '<a class="get" href="guide/Unflat_User_Guide.pdf">Open the guide (PDF)</a><a href="guide/Unflat_Guia_de_usuario.pdf" lang="es" hreflang="es">Leerla en español</a>',
     "faq.kicker": "Questions",
     "faq.title": "Frequently asked questions",
     "q1": "What is Apple Log?",
@@ -891,6 +928,7 @@ footer p { font-size: 0.875rem; color: var(--ink-2); max-width: 60ch; }
     "a5": "The export keeps going in the background. Your iPhone shows the progress, and you can cancel it at any time.",
     "q6": "Can I use Unflat from Shortcuts?",
     "a6": "Yes, with Pro. The Apply Preset action exports a video with one of your presets and passes it to the next action, such as Save to Photo Album. Unflat opens while it exports.",
+    "foot.guide": "User guide",
     "foot.privacy": "Privacy policy",
     "foot.terms": "Terms of use",
     "foot.tm": "© 2026 Unflat. Apple, Apple Log, iPhone, ProRes and App Store are trademarks of Apple Inc."
