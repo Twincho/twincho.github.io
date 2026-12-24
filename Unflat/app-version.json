@@ -1,16 +1,34 @@
 {
-  "minimumVersion": "1.6.1",
+  "minimumVersion": "2.0",
   "storeURL": "https://apps.apple.com/app/id6845730568",
   "whatsNew": {
     "en": [
-      { "icon": "slider.horizontal.3", "text": "7 ready-made presets (Free)" },
-      { "icon": "camera.filters", "text": "The Arrabal look, now free too" },
-      { "icon": "crop.rotate", "text": "Rotated videos keep their full framing" }
+      {
+        "icon": "dot.radiowaves.left.and.right",
+        "text": "Remote control from another iPhone, iPad or Apple Watch (Free)"
+      },
+      {
+        "icon": "timelapse",
+        "text": "Timelapse, camera presets and focus marks"
+      },
+      {
+        "icon": "mic",
+        "text": "Choose your microphone and listen with headphones"
+      }
     ],
     "es": [
-      { "icon": "slider.horizontal.3", "text": "7 presets listos para usar (Gratis)" },
-      { "icon": "camera.filters", "text": "El look Arrabal, ahora también gratis" },
-      { "icon": "crop.rotate", "text": "Los videos rotados conservan todo el encuadre" }
+      {
+        "icon": "dot.radiowaves.left.and.right",
+        "text": "Control remoto desde otro iPhone, iPad o Apple Watch (Gratis)"
+      },
+      {
+        "icon": "timelapse",
+        "text": "Timelapse, presets de cámara y marcas de foco"
+      },
+      {
+        "icon": "mic",
+        "text": "Elegí el micrófono y escuchá con auriculares"
+      }
     ]
   }
 }
