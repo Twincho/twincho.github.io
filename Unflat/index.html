@@ -130,6 +130,10 @@ h1 {
   background: var(--ink); color: var(--ground); font-weight: 600; text-decoration: none;
 }
 .get:hover { opacity: 0.85; }
+.offer { margin-bottom: 14px; font-weight: 600; line-height: 1.35; color: var(--ink); max-width: 34ch; }
+.offer[hidden] { display: none; }
+/* on a phone the download button comes right after the headline */
+@media (max-width: 899px) { .hero .avail { order: -1; padding-top: 0; } }
 .price-note { font-size: 0.9375rem; color: var(--ink-2); font-variant-numeric: tabular-nums; }
 @media (min-width: 900px) {
   .eyebrow { grid-column: 1 / span 3; }
@@ -453,6 +457,7 @@ footer p { font-size: 0.875rem; color: var(--ink-2); max-width: 60ch; }
         <p class="eyebrow" data-i18n="hero.eyebrow">Para iPhone · Apple Log</p>
         <p class="lede" data-i18n="hero.lede">Unflat aplica sus looks y tus LUTs <code>.cube</code> a tus clips de Apple Log, con la conversión oficial de Apple, ajustes finos y un comparador antes y después. Exportás en HEVC, H.264 o ProRes sin pasar por la compu. Y con su cámara filmás en Log.</p>
         <div class="avail">
+          <p class="offer" id="offer" data-i18n="hero.offer" hidden>Oferta de Año Nuevo: 25–50% off en Unflat Pro de por vida, según tu región. Hasta el 4&nbsp;de&nbsp;enero.</p>
           <a class="get" href="https://apps.apple.com/app/id6845730568" data-i18n="hero.get">Descargar en el App Store</a>
           <p class="price-note" data-i18n="hero.price">Gratis · Pro US$19.99 al año, con 7 días gratis</p>
         </div>
@@ -787,6 +792,7 @@ footer p { font-size: 0.875rem; color: var(--ink-2); max-width: 60ch; }
     "hero.eyebrow": "For iPhone · Apple Log",
     "hero.title": '<span class="dim">From flat Log</span><br>to finished color,<br>on your iPhone.',
     "hero.lede": "Unflat applies its own looks and your <code>.cube</code> LUTs to your Apple Log clips, with Apple’s official conversion, fine adjustments and a before-and-after comparator. Export to HEVC, H.264 or ProRes without touching a computer. And its camera films in Log.",
+    "hero.offer": "New Year sale: 25–50% off Unflat Pro for life, depending on your region. Until Jan&nbsp;4.",
     "hero.get": "Download on the App Store",
     "hero.price": "Free · Pro US$19.99 a year, with 7 days free",
     "cmp.before": "Before · Apple Log",
@@ -964,6 +970,10 @@ footer p { font-size: 0.875rem; color: var(--ink-2); max-width: 60ch; }
   try { saved = localStorage.getItem("unflat-lang"); } catch (e) {}
   const browserLang = (navigator.language || "es").toLowerCase();
   setLang(saved === "en" || saved === "es" ? saved : (browserLang.startsWith("es") ? "es" : "en"));
+
+  /* ---------------- New Year sale: Dec 26 to Jan 4, visitor's local time ---------------- */
+  const now = new Date();
+  document.getElementById("offer").hidden = !(now >= new Date(2026, 11, 26) && now < new Date(2027, 0, 5));
 
   /* ---------------- plan toggle ---------------- */
   const sheet = document.getElementById("sheet");
