@@ -1,33 +1,41 @@
 {
-  "minimumVersion": "2.0",
+  "minimumVersion": "2.0.1",
   "storeURL": "https://apps.apple.com/app/id6845730568",
   "whatsNew": {
     "en": [
       {
-        "icon": "dot.radiowaves.left.and.right",
-        "text": "Remote control from another iPhone, iPad or Apple Watch (Free)"
+        "icon": "film",
+        "text": "7 new cinema presets: one tap, and the light adapts to your shot (Pro)"
       },
       {
-        "icon": "timelapse",
-        "text": "Timelapse, camera presets and focus marks"
+        "icon": "dot.radiowaves.left.and.right",
+        "text": "Control several cameras at once and record in sync (Free)"
       },
       {
         "icon": "mic",
-        "text": "Choose your microphone and listen with headphones"
+        "text": "Warnings for a disconnected mic, no signal and clipping"
+      },
+      {
+        "icon": "book",
+        "text": "User guide, one tap away in Clips"
       }
     ],
     "es": [
       {
-        "icon": "dot.radiowaves.left.and.right",
-        "text": "Control remoto desde otro iPhone, iPad o Apple Watch (Gratis)"
+        "icon": "film",
+        "text": "7 presets de cine nuevos: un toque y la luz se adapta a tu toma (Pro)"
       },
       {
-        "icon": "timelapse",
-        "text": "Timelapse, presets de cámara y marcas de foco"
+        "icon": "dot.radiowaves.left.and.right",
+        "text": "Controlá varias cámaras a la vez y grabá sincronizado (Gratis)"
       },
       {
         "icon": "mic",
-        "text": "Elegí el micrófono y escuchá con auriculares"
+        "text": "Avisos de micrófono desconectado, sin señal y saturación"
+      },
+      {
+        "icon": "book",
+        "text": "Guía de usuario, a un toque en Clips"
       }
     ]
   }
