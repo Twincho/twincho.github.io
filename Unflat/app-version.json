@@ -1,18 +1,16 @@
 {
-  "minimumVersion": "2.1",
+  "minimumVersion": "2.1.1",
   "storeURL": "https://apps.apple.com/app/id6845730568",
   "whatsNew": {
     "en": [
-      { "icon": "film", "text": "Seven new cinema presets: Patina, Fresco, Solera, Tempera, Velatura, Impasto and Lumen (Pro)" },
-      { "icon": "wand.and.stars", "text": "Each one reads your clip and corrects the exposure automatically (Pro)" },
-      { "icon": "waveform", "text": "Better noise reduction in the editor" },
-      { "icon": "camera", "text": "Clips you record now always open flat in the editor (Free)" }
+      { "icon": "camera.macro", "text": "Automatic macro: get close to your subject and the camera switches to the macro lens (Free)" },
+      { "icon": "iphone", "text": "New direct remote control between iPhones, with or without a shared Wi-Fi network (Free)" },
+      { "icon": "waveform", "text": "Cleaner audio: the editor's noise reduction works from the first second" }
     ],
     "es": [
-      { "icon": "film", "text": "Siete presets de cine nuevos: Patina, Fresco, Solera, Tempera, Velatura, Impasto y Lumen (Pro)" },
-      { "icon": "wand.and.stars", "text": "Cada uno lee tu clip y corrige la exposición automáticamente (Pro)" },
-      { "icon": "waveform", "text": "Mejor reducción de ruido en el editor" },
-      { "icon": "camera", "text": "Los clips que grabás ahora siempre se abren en flat en el editor (Gratis)" }
+      { "icon": "camera.macro", "text": "Macro automático: acercate a un objeto y la cámara cambia sola a la lente macro (Gratis)" },
+      { "icon": "iphone", "text": "Nuevo control remoto directo entre iPhones, con o sin una red wifi en común (Gratis)" },
+      { "icon": "waveform", "text": "Audio más limpio: la reducción de ruido del editor funciona desde el primer segundo" }
     ]
   }
 }
