@@ -1,16 +1,16 @@
 {
-  "minimumVersion": "2.1.1",
+  "minimumVersion": "2.2",
   "storeURL": "https://apps.apple.com/app/id6845730568",
   "whatsNew": {
     "en": [
-      { "icon": "camera.macro", "text": "Automatic macro: get close to your subject and the camera switches to the macro lens (Free)" },
-      { "icon": "iphone", "text": "New direct remote control between iPhones, with or without a shared Wi-Fi network (Free)" },
-      { "icon": "waveform", "text": "Cleaner audio: the editor's noise reduction works from the first second" }
+      { "icon": "film", "text": "Cinema Pro up front: 17 LUTs previewed on your own clip, and one tap sets the color, contrast and exposure (Pro)" },
+      { "icon": "wand.and.stars", "text": "Three new LUTs: Harvest, Orbit and Horizon (Pro)" },
+      { "icon": "square.stack", "text": "The free LUTs and your saved presets now sit in the same row (Free)" }
     ],
     "es": [
-      { "icon": "camera.macro", "text": "Macro automático: acercate a un objeto y la cámara cambia sola a la lente macro (Gratis)" },
-      { "icon": "iphone", "text": "Nuevo control remoto directo entre iPhones, con o sin una red wifi en común (Gratis)" },
-      { "icon": "waveform", "text": "Audio más limpio: la reducción de ruido del editor funciona desde el primer segundo" }
+      { "icon": "film", "text": "Cine Pro a la vista: 17 LUTs con la vista previa de tu propio clip, y un toque ajusta color, contraste y exposición (Pro)" },
+      { "icon": "wand.and.stars", "text": "Tres LUTs nuevos: Harvest, Orbit y Horizon (Pro)" },
+      { "icon": "square.stack", "text": "Los LUTs gratis y los presets que guardás ahora están en la misma fila (Gratis)" }
     ]
   }
 }
